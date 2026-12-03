@@ -2,7 +2,7 @@
 <?php
 header("Content-Type: application/json");
 
-require_once __DIR__ . "/../../src/db_connection.php";
+$pdo = require_once __DIR__ . "/../../src/db_connection.php";
 
 if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
     http_response_code(400);
