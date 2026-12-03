@@ -2,7 +2,7 @@
 <?php
 header("Content-Type: application/json");
 
-require_once __DIR__ . "/../../src/db_connection.php";
+$pdo = require_once __DIR__ . "/../../src/db_connection.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
