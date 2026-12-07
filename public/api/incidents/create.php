@@ -405,8 +405,10 @@ try {
             'reported_at' => $incident['reported_at']
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
+        $signature = 'sha256=' . hash_hmac('sha256', $webhookPayload, $webhookSecret);
+
         $ch = curl_init(
-            'https://mdrrmo-command-3l6w.hatchable.site/api/incidents/notify'
+            'https://mdrrmo-command-3l6w.hatchable.site/api/incidents/receive'
         );
 
         curl_setopt_array($ch, [
@@ -416,7 +418,7 @@ try {
             CURLOPT_TIMEOUT => 5,
             CURLOPT_HTTPHEADER => [
                 'Content-Type: application/json',
-                'Authorization: Bearer ' . $webhookSecret
+                'X-MDRRMO-Signature: ' . $signature
             ],
             CURLOPT_POSTFIELDS => $webhookPayload
         ]);
