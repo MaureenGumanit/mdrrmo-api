@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 $expected = trim((string) getenv('MDRRMO_COMMAND_CENTER_API_KEY'));
 $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 if (!is_string($expected) || $expected === '' ||
-    !preg_match('/^Bearer\\s+(.+)$/i', $auth, $matches) ||
+    !preg_match('/^Bearer\s+(.+)$/i', $auth, $matches) ||
     !hash_equals($expected, trim($matches[1]))) {
     mdrrmoIncidentFeedResponse(401, ['success'=>false,'message'=>'Unauthorized.']);
 }
