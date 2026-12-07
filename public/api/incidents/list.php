@@ -20,12 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 $expected = trim((string) getenv('MDRRMO_COMMAND_CENTER_API_KEY'));
-$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-$token = '';
-$headerValid = preg_match('/^Bearer\s+(.+)$/i', $auth, $matches) === 1;
-if ($headerValid) $token = trim($matches[1]);
-if (!is_string($expected) || $expected === '' || !$headerValid || !hash_equals($expected, $token)) {
-    error_log('MDRRMO auth diagnostic expected_len=' . strlen($expected) . ' expected_fp=' . substr(hash('sha256',$expected),0,12) . ' token_len=' . strlen($token) . ' token_fp=' . substr(hash('sha256',$token),0,12) . ' header_valid=' . ($headerValid?'yes':'no'));
+$token = trim((string)($_SERVER['HTTP_X_MDRRMO_API_KEY'] ?? ''));
+if ($expected === '' || $token === '' || !hash_equals($expected, $token)) {
     mdrrmoIncidentFeedResponse(401, ['success'=>false,'message'=>'Unauthorized.']);
 }
 
