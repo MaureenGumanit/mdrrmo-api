@@ -385,7 +385,62 @@ try {
     }
 
     // ======================================
-    // 16. SUCCESS RESPONSE
+    // 16. NOTIFY MDRRMO COMMAND CENTER
+    // ======================================
+
+    // The emergency report is already saved. A notification failure must
+    // never turn a successful resident submission into a failed submission.
+    $webhookSecret = getenv('MDRRMO_COMMAND_CENTER_WEBHOOK_SECRET');
+
+    if (is_string($webhookSecret) && $webhookSecret !== '') {
+        $webhookPayload = json_encode([
+            'incident_id' => (string)$incident['incident_id'],
+            'emergency_type' => $emergencyType,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'gps_accuracy' => $accuracy,
+            'description' => $description,
+            'persons_affected' => $personsAffected,
+            'status' => 'reported',
+            'reported_at' => $incident['reported_at']
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        $ch = curl_init(
+            'https://mdrrmo-command-3l6w.hatchable.site/api/incidents/notify'
+        );
+
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT => 5,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . $webhookSecret
+            ],
+            CURLOPT_POSTFIELDS => $webhookPayload
+        ]);
+
+        $webhookResponse = curl_exec($ch);
+        $webhookError = curl_error($ch);
+        $webhookStatus = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($webhookResponse === false || $webhookStatus < 200 || $webhookStatus >= 300) {
+            error_log(
+                'MDRRMO Command Center notification failed. HTTP ' .
+                $webhookStatus . '; ' . $webhookError
+            );
+        }
+    } else {
+        error_log(
+            'MDRRMO Command Center notification skipped: ' .
+            'MDRRMO_COMMAND_CENTER_WEBHOOK_SECRET is not configured.'
+        );
+    }
+
+    // ======================================
+    // 17. SUCCESS RESPONSE
     // ======================================
 
     respond(201, [
