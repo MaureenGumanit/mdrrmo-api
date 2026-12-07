@@ -86,7 +86,7 @@ try {
     // 5. LOAD DATABASE CONNECTION
     // ======================================
 
-    $dbFile = dirname(__DIR__, 2) . '/src/db_connection.php';
+    $dbFile = dirname(__DIR__, 3) . '/src/db_connection.php';
 
     if (!file_exists($dbFile)) {
         throw new RuntimeException(
