@@ -326,6 +326,9 @@ try {
     // 15. INSERT EMERGENCY INCIDENT
     // ======================================
 
+    // The Render table includes photo_path. The browser upload is validated
+    // here, but no permanent file storage is configured yet, so do not save
+    // a temporary PHP upload path into the database.
     $sql = "
         INSERT INTO public.emergency_incidents (
             emergency_type,
