@@ -1,10 +1,28 @@
-
 <?php
+declare(strict_types=1);
 
-$config = require __DIR__ . '/database.php';
+/**
+ * Shared PostgreSQL PDO connection.
+ * Loaded by the incident API endpoints.
+ */
 
-try {
-    $dsn = "pgsql:host={$config['host']};port={$config['port']};dbname={$config['database']}";
+function getDatabaseConnection(): PDO
+{
+    static $pdo = null;
+
+    if ($pdo instanceof PDO) {
+        return $pdo;
+    }
+
+    $config = require __DIR__ . '/database.php';
+
+    $dsn = sprintf(
+        'pgsql:host=%s;port=%s;dbname=%s;sslmode=%s',
+        $config['host'],
+        $config['port'],
+        $config['database'],
+        $config['sslmode'] ?? 'require'
+    );
 
     $pdo = new PDO(
         $dsn,
@@ -12,18 +30,11 @@ try {
         $config['password'],
         [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_TIMEOUT => 10,
         ]
     );
 
-} catch (PDOException $e) {
-    error_log($e->getMessage());
-
-    http_response_code(500);
-    exit(json_encode([
-        'success' => false,
-        'message' => 'Database connection failed'
-    ]));
+    return $pdo;
 }
-
-return $pdo;
