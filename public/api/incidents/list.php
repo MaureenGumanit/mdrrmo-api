@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     mdrrmoIncidentFeedResponse(405, ['success'=>false,'message'=>'Use GET.']);
 }
 
-$expected = getenv('MDRRMO_COMMAND_CENTER_API_KEY');
+$expected = trim((string) getenv('MDRRMO_COMMAND_CENTER_API_KEY'));
 $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 if (!is_string($expected) || $expected === '' ||
     !preg_match('/^Bearer\\s+(.+)$/i', $auth, $matches) ||
